@@ -1,0 +1,167 @@
+server:
+  port: ${SERVER_PORT:8080}
+  compression:
+    enabled: true
+  error:
+    include-message: never
+
+spring:
+  application:
+    name: legalcasex
+  profiles:
+    active: ${SPRING_PROFILES_ACTIVE:dev}
+  jackson:
+    serialization:
+      write-dates-as-timestamps: false
+    default-property-inclusion: non_null
+  jpa:
+    open-in-view: false
+    properties:
+      hibernate:
+        format_sql: false
+        jdbc:
+          time_zone: UTC
+    hibernate:
+      ddl-auto: update
+  servlet:
+    multipart:
+      max-file-size: 20MB
+      max-request-size: 25MB
+  data:
+    redis:
+      host: ${REDIS_HOST:localhost}
+      port: ${REDIS_PORT:6379}
+      timeout: 2s
+      repositories:
+        enabled: false
+  mail:
+    host: ${SMTP_HOST:localhost}
+    port: ${SMTP_PORT:587}
+    username: ${SMTP_USERNAME:}
+    password: ${SMTP_PASSWORD:}
+    properties:
+      mail:
+        smtp:
+          auth: ${SMTP_AUTH:true}
+          starttls:
+            enable: ${SMTP_STARTTLS:true}
+
+legalcasex:
+  jwt:
+    secret: ${JWT_SECRET:LegalCaseX-Enterprise-Legal-Platform-Development-Secret-Key-2026-Change-Me-Now}
+    access-token-ttl-minutes: ${JWT_TTL_MINUTES:480}
+    issuer: LegalCaseX
+  cors:
+    allowed-origins: ${CORS_ALLOWED_ORIGINS:http://localhost:5173,http://localhost:3000,http://localhost:4173}
+  storage:
+    location: ${STORAGE_LOCATION:./uploads}
+    max-size-bytes: ${STORAGE_MAX_BYTES:20971520}
+  cache:
+    redis-enabled: ${REDIS_ENABLED:false}
+  mail:
+    enabled: ${MAIL_ENABLED:false}
+    from: ${MAIL_FROM:no-reply@legalcasex.local}
+  seed:
+    enabled: ${SEED_ENABLED:true}
+  reminders:
+    enabled: ${REMINDERS_ENABLED:true}
+
+management:
+  health:
+    redis:
+      enabled: ${REDIS_ENABLED:false}
+    mail:
+      enabled: ${MAIL_ENABLED:false}
+  endpoints:
+    web:
+      exposure:
+        include: health,info
+  endpoint:
+    health:
+      show-details: never
+
+springdoc:
+  swagger-ui:
+    path: /swagger-ui.html
+    operations-sorter: method
+  api-docs:
+    path: /v3/api-docs
+
+logging:
+  level:
+    com.legalcasex: INFO
+    org.springframework.security: WARN
+    org.hibernate.SQL: WARN
+
+---
+spring:
+  config:
+    activate:
+      on-profile: dev
+  datasource:
+    url: jdbc:h2:mem:legalcasex;DB_CLOSE_DELAY=-1;DB_CLOSE_ON_EXIT=FALSE
+    driver-class-name: org.h2.Driver
+    username: sa
+    password: ""
+  h2:
+    console:
+      enabled: true
+      path: /h2-console
+
+---
+spring:
+  config:
+    activate:
+      on-profile: test
+  datasource:
+    url: jdbc:h2:mem:legalcasex_test;DB_CLOSE_DELAY=-1;DB_CLOSE_ON_EXIT=FALSE
+    driver-class-name: org.h2.Driver
+    username: sa
+    password: ""
+  jpa:
+    hibernate:
+      ddl-auto: create-drop
+  flyway:
+    enabled: false
+
+legalcasex:
+  seed:
+    enabled: true
+  reminders:
+    enabled: false
+
+---
+spring:
+  config:
+    activate:
+      on-profile: postgres
+  datasource:
+    url: jdbc:postgresql://${DB_HOST:localhost}:${DB_PORT:5432}/${DB_NAME:legalcasex}
+    driver-class-name: org.postgresql.Driver
+    username: ${DB_USER:legalcasex}
+    password: ${DB_PASSWORD:legalcasex}
+    hikari:
+      maximum-pool-size: ${DB_POOL_SIZE:20}
+  jpa:
+    hibernate:
+      ddl-auto: update
+
+---
+spring:
+  config:
+    activate:
+      on-profile: prod
+  datasource:
+    url: jdbc:postgresql://${DB_HOST:localhost}:${DB_PORT:5432}/${DB_NAME:legalcasex}
+    driver-class-name: org.postgresql.Driver
+    username: ${DB_USER:legalcasex}
+    password: ${DB_PASSWORD:legalcasex}
+    hikari:
+      maximum-pool-size: ${DB_POOL_SIZE:30}
+  jpa:
+    hibernate:
+      ddl-auto: validate
+
+legalcasex:
+  seed:
+    enabled: ${SEED_ENABLED:false}

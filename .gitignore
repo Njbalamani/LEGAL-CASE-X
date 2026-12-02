@@ -1,0 +1,32 @@
+# Build output
+backend/target/
+frontend/dist/
+*.tsbuildinfo
+
+# Dependencies
+node_modules/
+.pnpm-store/
+
+# Tooling / local runtimes
+.tools/
+.idea/
+.vscode/
+*.iml
+
+# Logs & runtime
+*.log
+*.pid
+
+# Uploaded / generated files
+backend/uploads/*
+!backend/uploads/.gitkeep
+
+# Environment & secrets
+.env
+.env.*
+!.env.example
+*.local
+
+# OS junk
+.DS_Store
+Thumbs.db
